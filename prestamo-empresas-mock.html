@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Préstamos Empresas - Flujo de simulación</title>
+  <style>
+    :root {
+      --bg: #eef0f2;
+      --panel: #ffffff;
+      --text: #222;
+      --muted: #6b7280;
+      --line: #d8dce2;
+      --blue: #1f6fd4;
+      --gray-btn: #7a7a7a;
+      --overlay: rgba(18, 20, 24, 0.58);
+    }
+
+    * { box-sizing: border-box; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .top-controls {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-controls button {
+      border: 1px solid #b8bec8;
+      background: #f7f8fa;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .top-controls button.active { background: #e8f0fd; border-color: #9ab7ef; color: #174ea6; }
+
+    .viewport {
+      position: relative;
+      height: calc(100vh - 58px);
+      min-height: 720px;
+      overflow: hidden;
+      background: #fafafa;
+    }
+
+    .left-area {
+      position: absolute;
+      inset: 0 46% 0 0;
+      background: var(--overlay);
+      color: #101216;
+      padding: 24px;
+    }
+
+    .left-area .brand { font-weight: 700; font-size: 18px; margin-bottom: 30px; opacity: .8; }
+    .left-area .company { line-height: 1.35; font-size: 33px; font-weight: 300; margin: 28px 0; opacity: .9; }
+    .left-area .section { margin-top: 22px; font-size: 25px; font-weight: 600; }
+
+    .drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 46%;
+      height: 100%;
+      background: var(--panel);
+      border-left: 1px solid #d5dae1;
+      padding: 18px 18px 14px;
+      overflow: auto;
+    }
+
+    .drawer h1 {
+      margin: 0 0 18px;
+      font-size: 46px;
+      font-weight: 400;
+      letter-spacing: .2px;
+    }
+
+    .close { float: right; font-size: 42px; color: #444; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 14px; font-weight: 600; color: #373a3f; }
+
+    input, .select, .readonly {
+      border: 1px solid #d4d9e0;
+      height: 46px;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: #555;
+      background: #fff;
+    }
+
+    .select::after { content: "⌄"; float: right; color: #4d7abf; }
+    .help { color: #8c9199; font-size: 14px; }
+
+    .footer {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding-top: 16px;
+      margin-top: 20px;
+    }
+
+    .link-btn { color: #1f6fd4; font-weight: 600; }
+    .primary-btn, .secondary-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 30px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--blue);
+    }
+
+    .secondary-btn { background: #7d7d7d; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 26px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #cfd5dd;
+      margin-bottom: 14px;
+    }
+    .summary b { font-size: 13px; }
+    .summary span { display: block; color: #636973; margin-top: 2px; }
+
+    h2 { font-size: 42px; margin: 12px 0; font-weight: 700; }
+    .rates { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #cfd5dd; padding-bottom: 14px; margin-bottom: 14px; }
+
+    .search-row { display: grid; grid-template-columns: 1.8fr 1fr 32px 1fr; gap: 8px; margin-bottom: 10px; }
+    .table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .table th { text-align: left; font-size: 12px; color: #555; padding: 8px; }
+    .table td { background: #f4f6f8; padding: 12px 8px; color: #555; }
+
+    .confirm-modal {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.56);
+    }
+
+    .confirm-modal.visible { display: flex; }
+
+    .modal-box {
+      width: min(640px, 92vw);
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .modal-content { padding: 48px 34px 40px; }
+    .modal-content h3 { margin: 0 0 14px; font-size: 40px; }
+    .modal-content p { margin: 0; font-size: 38px; line-height: 1.25; color: #383f48; }
+
+    .modal-actions {
+      border-top: 1px solid #eceff3;
+      display: flex;
+      justify-content: flex-end;
+      gap: 14px;
+      padding: 16px 20px;
+    }
+
+    .modal-actions button { border: 0; border-radius: 10px; padding: 10px 20px; font-size: 32px; font-weight: 700; }
+    .modal-actions .cancel { background: transparent; color: #1f6fd4; }
+    .modal-actions .confirm { background: #7f7f7f; color: #fff; }
+
+    .state { display: none; }
+    .state.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="top-controls">
+    <button class="state-btn active" data-state="nuevo-vacio">1) Nuevo préstamo (vacío)</button>
+    <button class="state-btn" data-state="nuevo-completo">2) Nuevo préstamo (completo)</button>
+    <button class="state-btn" data-state="simulacion">3) Simulación</button>
+    <button class="state-btn" data-state="confirmacion">4) Confirmación</button>
+  </div>
+
+  <div class="viewport">
+    <aside class="left-area">
+      <div class="brand">BACKOFFICE EMPRESAS</div>
+      <div class="company">SANCOR COOPERATIVA DE SEGUROS LIMITADA</div>
+      <div class="section">Préstamos</div>
+    </aside>
+
+    <section class="drawer">
+      <div class="state active" id="nuevo-vacio">
+        <div class="close">×</div>
+        <h1>Nuevo préstamo</h1>
+        <div class="field" style="max-width: 420px;">
+          <label>Código de producto</label>
+          <div class="select"></div>
+        </div>
+
+        <div class="footer">
+          <span class="link-btn">Cancelar</span>
+          <button class="secondary-btn">Simular préstamo</button>
+        </div>
+      </div>
+
+      <div class="state" id="nuevo-completo">
+        <div class="close">×</div>
+        <h1>Nuevo préstamo</h1>
+        <div class="field" style="max-width: 420px; margin-bottom: 14px;">
+          <label>Código de producto</label>
+          <div class="select">1144 - PRESTAMOS BANCA EMPRESA - ARGENDOLARES – CON GARANTIA – Frances Mensual</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field"><label>Monto total</label><input value="" /></div>
+          <div class="field"><label>Cuenta de alta</label><div class="select"></div></div>
+          <div class="field"><label>Tasa</label><input value="5" /></div>
+          <div class="field"><label>Plazo en meses</label><input value="" /></div>
+          <div class="field"><label>Cuenta vinculada en pesos</label><div class="select"></div></div>
+          <div class="field"><label>Vencimiento</label><div class="select"></div></div>
+          <div class="field"><label>Moneda</label><input value="USD" /></div>
+          <div class="field"><label>Tipo de cambio</label><input value="" /></div>
+          <div class="field"><label>Monto total en pesos</label><input value="$ 0,00" /><span class="help">Este monto no tiene descontado los impuestos</span></div>
+        </div>
+
+        <div class="footer">
+          <span class="link-btn">Cancelar</span>
+          <button class="secondary-btn">Simular préstamo</button>
+        </div>
+      </div>
+
+      <div class="state" id="simulacion">
+        <div class="close">×</div>
+        <h1>Simulación de préstamo</h1>
+
+        <div class="summary">
+          <div><b>Cuenta de alta</b><span>CC USD 100018396</span></div>
+          <div><b>Cuenta vinculada en pesos</b><span>CC 1000158126</span></div>
+          <div><b>Plazo en meses</b><span>24</span></div>
+          <div><b>Monto a acreditarse</b><span>USD 1.000,00</span></div>
+          <div><b>Primer cuota</b><span>USD 47,11</span></div>
+          <div><b>24 Cuotas</b><span>$ 47,11</span></div>
+          <div><b>Monto original en ARS</b><span>$ 100.000,00</span></div>
+          <div><b>Monto original en USD</b><span>USD$ 1.000</span></div>
+          <div><b>Tipo de cambio</b><span>$ 100</span></div>
+          <div><b>Primer vencimiento</b><span>02/04/2026</span></div>
+          <div><b>Sistema de amortización</b><span>Frances Mensual</span></div>
+          <div><b>Moneda</b><span>USD</span></div>
+        </div>
+
+        <h2>Tasas</h2>
+        <div class="rates">
+          <div><b>TNA</b><span>5,00 %</span></div>
+          <div><b>TEA</b><span>5,12 %</span></div>
+          <div><b>CFT</b><span>5,67 %</span></div>
+        </div>
+
+        <h2>Cuotas</h2>
+        <div class="search-row">
+          <input value="Buscar por cuota" />
+          <input value="dd/mm/aaaa" />
+          <div style="display:flex;align-items:center;justify-content:center;">-</div>
+          <input value="dd/mm/aaaa" />
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>NRO. CUOTA</th>
+              <th>VENCIMIENTO</th>
+              <th>MONTO</th>
+              <th>CAPITAL</th>
+              <th>INTERES</th>
+              <th>IVA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>02/04/2026</td><td>USD 47,11</td><td>USD 39,53</td><td>USD 6,86</td><td>USD 0,72</td></tr>
+            <tr><td>2</td><td>02/05/2026</td><td>USD 44,07</td><td>USD 39,71</td><td>USD 3,95</td><td>USD 0,41</td></tr>
+            <tr><td>3</td><td>02/06/2026</td><td>USD 44,07</td><td>USD 39,89</td><td>USD 3,78</td><td>USD 0,40</td></tr>
+          </tbody>
+        </table>
+
+        <div class="footer">
+          <span class="link-btn">Cancelar</span>
+          <button class="primary-btn">Confirmar préstamo</button>
+        </div>
+      </div>
+
+      <div class="state" id="confirmacion">
+        <div class="close">×</div>
+        <h1>Simulación de préstamo</h1>
+        <p style="color:#6b7280">Mismo contenido de simulación con modal de confirmación superpuesto.</p>
+      </div>
+    </section>
+
+    <div class="confirm-modal" id="confirm-modal">
+      <div class="modal-box">
+        <div class="modal-content">
+          <h3>¿Desea confirmar su préstamo?</h3>
+          <p>Confirmar la liquidación del prestamo a<br/>SANCOR COOPERATIVA DE SEGUROS LIMITADA</p>
+        </div>
+        <div class="modal-actions">
+          <button class="cancel">Cancelar</button>
+          <button class="confirm">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.state-btn');
+    const states = document.querySelectorAll('.state');
+    const modal = document.getElementById('confirm-modal');
+
+    function activate(stateId) {
+      buttons.forEach((btn) => btn.classList.toggle('active', btn.dataset.state === stateId));
+      states.forEach((state) => state.classList.toggle('active', state.id === stateId));
+      modal.classList.toggle('visible', stateId === 'confirmacion');
+    }
+
+    buttons.forEach((btn) => btn.addEventListener('click', () => activate(btn.dataset.state)));
+  </script>
+</body>
+</html>
