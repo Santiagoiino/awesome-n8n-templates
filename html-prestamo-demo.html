@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo HTML - Préstamo Empresas</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background:#f1f3f5; color:#1f2937; }
+    .layout { display:flex; min-height:100vh; }
+    .left { width:54%; background:rgba(17,24,39,.65); padding:24px; color:#0f172a; }
+    .left h2 { margin-top:80px; font-size:42px; }
+    .drawer { width:46%; background:#fff; padding:20px; border-left:1px solid #d1d5db; }
+    h1 { margin:0 0 16px; font-size:44px; font-weight:400; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+    .field label { display:block; font-size:14px; font-weight:700; margin-bottom:4px; }
+    .field input, .field select { width:100%; height:42px; border:1px solid #d1d5db; border-radius:4px; padding:8px 10px; }
+    .full { grid-column:1/-1; }
+    .actions { display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+    .cancel { color:#1d4ed8; font-weight:700; text-decoration:none; }
+    .btn { border:0; background:#737373; color:#fff; border-radius:8px; padding:10px 16px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="left">
+      <div>BACKOFFICE EMPRESAS</div>
+      <h2>Préstamos</h2>
+    </aside>
+
+    <section class="drawer">
+      <h1>Nuevo préstamo</h1>
+      <div class="grid">
+        <div class="field full">
+          <label>Código de producto</label>
+          <select>
+            <option>1144 - PRESTAMOS BANCA EMPRESA - ARGENDOLARES</option>
+          </select>
+        </div>
+
+        <div class="field"><label>Monto total</label><input placeholder="" /></div>
+        <div class="field"><label>Cuenta de alta</label><input placeholder="" /></div>
+        <div class="field"><label>Tasa</label><input value="5" /></div>
+        <div class="field"><label>Plazo en meses</label><input placeholder="" /></div>
+        <div class="field"><label>Moneda</label><input value="USD" /></div>
+        <div class="field"><label>Tipo de cambio</label><input placeholder="" /></div>
+      </div>
+
+      <div class="actions">
+        <a class="cancel" href="#">Cancelar</a>
+        <button class="btn">Simular préstamo</button>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
